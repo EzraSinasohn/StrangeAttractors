@@ -11,23 +11,22 @@ import scipy
 from scipy import *
 import math
 
-
-class MplCanvas(FigureCanvasQTAgg):
+class MplCanvas(FigureCanvasQTAgg): # initializes graph on GUI
 
     def __init__(self, parent=None, width=10, height=5, dpi=4):
         fig = Figure(figsize=(width, height), dpi=dpi)
         self.axes = fig.add_subplot(111, projection = '3d')
         super().__init__(fig)
 
-class MplCanvas2d(FigureCanvasQTAgg):
+class MplCanvas2d(FigureCanvasQTAgg): # same as above but for 2d graph instead of 3d
 
     def __init__(self, parent=None, width=10, height=5, dpi=4):
         fig = Figure(figsize=(width, height), dpi=dpi)
         self.axes = fig.add_subplot(111)
         super().__init__(fig)
 
-class MainWindow(QMainWindow):
-    main_window = True
+class MainWindow(QMainWindow): # everything for the first window that pops up
+    main_window = True # this is the parent class for the subwindow class so main_window tells it which is which
     def __init__(self):
         super().__init__()
         
@@ -39,7 +38,7 @@ class MainWindow(QMainWindow):
         
         self.graph = []
         
-        self.x0 = 0.1
+        self.x0 = 0.1 # from this line onward is initializing all the default values and gui elements
         self.y0 = 0
         self.z0 = 0
         self.N = 100000
@@ -53,10 +52,12 @@ class MainWindow(QMainWindow):
         self.layout_buttons = QHBoxLayout()
         self.layout_graph = QVBoxLayout()
         
-        self.lorenz_button = QRadioButton("Lorenz")
-        self.thomas_button = QRadioButton("Thomas")
-        self.langford_button = QRadioButton("Langford")
-        self.rossler_button = QRadioButton("Rossler")
+        self.lorenz_button = QRadioButton('Lorenz')
+        self.thomas_button = QRadioButton('Thomas')
+        self.langford_button = QRadioButton('Langford')
+        self.rossler_button = QRadioButton('Rossler')
+        
+        self.table_button = QPushButton('Table')
         
         self.new_window_button = QPushButton('New Window')
         
@@ -67,6 +68,8 @@ class MainWindow(QMainWindow):
         self.thomas_button.toggled.connect(self.thomas_selected)
         self.langford_button.toggled.connect(self.langford_selected)
         self.rossler_button.toggled.connect(self.rossler_selected)
+        
+        self.table_button.clicked.connect(self.make_table)
             
         self.new_window_button.clicked.connect(self.new_window)
         
@@ -94,17 +97,20 @@ class MainWindow(QMainWindow):
         self.x0_label = QLabel('x0')
         self.x0_box = QDoubleSpinBox()
         self.x0_box.setValue(self.x0)
-        self.x0_box.setDecimals(10)
+        self.x0_box.setDecimals(11)
+        self.x0_box.setRange(-1000, 1000)
         
         self.y0_label = QLabel('y0')
         self.y0_box = QDoubleSpinBox()
         self.y0_box.setValue(self.y0)
-        self.y0_box.setDecimals(10)
+        self.y0_box.setDecimals(11)
+        self.y0_box.setRange(-1000, 1000)
         
         self.z0_label = QLabel('z0')
         self.z0_box = QDoubleSpinBox()
         self.z0_box.setValue(self.z0)
-        self.z0_box.setDecimals(10)
+        self.z0_box.setDecimals(11)
+        self.z0_box.setRange(-1000, 1000)
         
         if self.main_window:
             self.N_label = QLabel('N')
@@ -253,16 +259,20 @@ class MainWindow(QMainWindow):
         self.rb_box.valueChanged.connect(self.slider_changed(self.rb_box))
         self.rc_box.valueChanged.connect(self.slider_changed(self.rc_box))
         
-        if self.main_window:
+        if self.main_window: # don't touch anything for the next like 100 lines, I got this working somehow but still don't fully know how this works and if you touch anything it will break but this makes the layout for the GUI
             widgets = [
                 self.lorenz_button,
                 self.thomas_button,
                 self.langford_button,
                 self.rossler_button,
+                self.table_button,
                 self.new_window_button,
             ]
         else:
-            widgets = [self.compare_values_button]
+            widgets = [
+                self.table_button,
+                self.compare_values_button,
+            ]
         for w in widgets:
             self.layout_buttons.addWidget(w)
         widget = QWidget()
@@ -452,7 +462,7 @@ class MainWindow(QMainWindow):
             self.le_label,
             self.lf_label,
         ]
-    def slider_changed(self, box = 0):
+    def slider_changed(self, box = 0): # this is the function that checks whenever any value is changed and updates everything
         def slider_changed_nest(check = 0):
             if self.main_window:
                 if not box in (self.x0_box, self.y0_box, self.z0_box, self.N_box, self.dt_box):
@@ -545,7 +555,7 @@ class MainWindow(QMainWindow):
                 
         return slider_changed_nest
         
-    def lorenz_selected(self):
+    def lorenz_selected(self): # makes initial lorenz graph when lorenz is selected
         self.g_type = 'lorenz'
         for i in self.not_lorenz:
             i.hide()
@@ -573,7 +583,7 @@ class MainWindow(QMainWindow):
         self.sc.draw()
         
     
-    def thomas_selected(self):
+    def thomas_selected(self): # makes initial thomas graph when thomas is selected
         self.g_type = 'thomas'
         for i in self.not_thomas:
             i.hide()
@@ -597,7 +607,7 @@ class MainWindow(QMainWindow):
         self.sc.draw()
         self.layout_variables.addLayout(self.layout_buttons)
                 
-    def langford_selected(self):
+    def langford_selected(self): # makes initial langford graph when langford is selected
         self.g_type = 'langford'
         for i in self.not_langford:
             i.hide()
@@ -630,7 +640,7 @@ class MainWindow(QMainWindow):
         self.sc.axes.plot(self.graph[0], self.graph[1], self.graph[2], c = 'green', linewidth = 0.5)
         self.sc.draw()
         
-    def rossler_selected(self):
+    def rossler_selected(self): # makes initial rossler graph when rossler is selected
         self.g_type = 'rossler'
         for i in self.not_rossler:
             i.hide()
@@ -660,6 +670,11 @@ class MainWindow(QMainWindow):
     def new_window(self):
         if not self.g_type == '':
             self.children.append(SubWindow(self.g_type, self))
+            
+    def make_table(self):
+        if not self.g_type == '':
+            self.children.append(TableWindow(self))
+        self.children[-1].show()
         
     def lorenz(self, prandtl, rayleigh, geo, x, y, z, dt, N):
         def lorenz_func(t, v, prandtl, rayleigh, geo):
@@ -668,7 +683,7 @@ class MainWindow(QMainWindow):
             dy = x*(rayleigh-z)-y
             dz = (x*y)-(geo*z)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = 'RK45', t_eval = np.linspace(0, N * dt, N), args = (prandtl, rayleigh, geo), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (prandtl, rayleigh, geo), rtol = 1e-6, atol = 1e-9)
         return final.y
 
     def thomas(self, b, x, y, z, dt, N):
@@ -678,7 +693,7 @@ class MainWindow(QMainWindow):
             dy = np.sin(z) - (b * y)
             dz = np.sin(x) - (b * z)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(thomas_func, (0, N * dt), (x, y, z), method = 'RK45', t_eval = np.linspace(0, N * dt, N), args = (b,), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(thomas_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (b,), rtol = 1e-6, atol = 1e-9)
         return final.y
 
     def langford(self, a, b, c, d, e, f, x, y, z, dt, N):
@@ -688,7 +703,7 @@ class MainWindow(QMainWindow):
             dy = d * x + (z - b) * y
             dz = c + a * z - ((z ** 3) / 3) - ((x ** 2) + (y ** 2)) * (1 + e * z) + f * z * (x ** 3)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(langford_func, (0, N * dt), (x, y, z), method = 'RK45', t_eval = np.linspace(0, N * dt, N), args = (a, b, c, d, e, f), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(langford_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (a, b, c, d, e, f), rtol = 1e-6, atol = 1e-9)
         return final.y
 
     def rossler(self, a, b, c, x, y, z, dt, N):
@@ -698,7 +713,7 @@ class MainWindow(QMainWindow):
             dy = x + a * y
             dz = b + z * (x - c)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(rossler_func, (0, N * dt), (x, y, z), method = 'RK45', t_eval = np.linspace(0, N * dt, N), args = (a, b, c), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(rossler_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (a, b, c), rtol = 1e-6, atol = 1e-9)
         return final.y
     
     def reset(self):
@@ -764,6 +779,7 @@ class ComparisonWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle('Comparison')
         self.parent = parent
+        self.children = []
         self.N = N
         self.dt = dt
         self.round_decimals = int(abs(math.log(self.dt, 10))) + 1
@@ -772,64 +788,129 @@ class ComparisonWindow(QMainWindow):
         self.y_diff = child_values[1] - parent_values[1]
         self.z_diff = child_values[2] - parent_values[2]
         
-        self.diff = np.sqrt(self.x_diff**2 + self.y_diff**2 + self.z_diff**2)      
-    
+        self.diff = np.sqrt(self.x_diff**2 + self.y_diff**2 + self.z_diff**2)
+
         self.layout = QVBoxLayout()
         self.sc = MplCanvas2d(self, width=10, height=8, dpi=100)
         self.sc.setFixedHeight(800)
-        self.sc.axes.plot(np.linspace(0, N * dt, N), self.diff)
+        self.sc.axes.plot(np.linspace(0, self.N * self.dt, self.N), self.diff)
         self.sc.axes.set_yscale('log')
         self.sc.axes.set_xlabel('Time')
         self.sc.axes.set_ylabel('Separation')
         self.sc.draw()
         
-        self.time = 0
-        self.lyapunov = 0
+        self.time = 0.0
+        self.lyapunov = 0.0
         
-        self.time_label = QLabel(f'Time: {round(self.time * self.dt, self.round_decimals)}')
+        #self.time_label = QLabel(f'Time: {round(self.time * self.dt, self.round_decimals)}')
         self.lyapunov_label = QLabel(f'Lyapunov Exponent: {self.lyapunov}')
         
+        self.lyapunov_start_box = QSlider()
+        self.lyapunov_start_box.setRange(0, N-1)
+        self.lyapunov_start_box.setValue(0)
+        self.lyapunov_start_box.setOrientation(Qt.Horizontal)
+        self.lyapunov_start_box.valueChanged.connect(self.get_lyapunov)
+        
         self.lyapunov_box = QSlider()
-        self.lyapunov_box.setRange(0, N)
+        self.lyapunov_box.setRange(0, N-1)
         self.lyapunov_box.setValue(0)
         self.lyapunov_box.setOrientation(Qt.Horizontal)
         self.lyapunov_box.valueChanged.connect(self.get_lyapunov)
         
+        self.lyapunov_start_label = QLabel(f'Start: {round(self.lyapunov_start_box.value(), self.round_decimals)}')
+        self.lyapunov_end_label = QLabel(f'End: {round(self.lyapunov_box.value(), self.round_decimals)}')
+        
         self.max_lyapunov_button = QPushButton('Max Lyapunov')
         self.max_lyapunov_button.clicked.connect(self.get_max_lyapunov)
         
+        self.graph = [self.x_diff, self.y_diff, self.z_diff]
+        
+        self.table_button = QPushButton('Table')
+        self.table_button.clicked.connect(self.make_table)
+        
         widget = QWidget()
         self.layout.addWidget(self.sc)
-        self.layout.addWidget(self.time_label)
+        #self.layout.addWidget(self.time_label)
         self.layout.addWidget(self.lyapunov_label)
+        self.layout.addWidget(self.lyapunov_start_label)
+        self.layout.addWidget(self.lyapunov_start_box)
+        self.layout.addWidget(self.lyapunov_end_label)
         self.layout.addWidget(self.lyapunov_box)
         self.layout.addWidget(self.max_lyapunov_button)
         self.setCentralWidget(widget)
         widget.setLayout(self.layout)
-    
+        
     def get_lyapunov(self, time):
-        self.time_label.setText(f'Time: {round(time * self.dt, self.round_decimals)}')
+        start = self.lyapunov_start_box.value()
+        time = self.lyapunov_box.value()
+        self.lyapunov_start_label.setText(f'Start: {round(self.lyapunov_start_box.value()*self.dt, self.round_decimals)}')
+        self.lyapunov_end_label.setText(f'End: {round(self.lyapunov_box.value()*self.dt, self.round_decimals)}')
+        #self.time_label.setText(f'Time: {round(time * self.dt, self.round_decimals)}')
+        if start > time:
+            self.lyapunov_start_box.setValue(time-1)
+            start = self.lyapunov_start_box.value()
+            self.lyapunov_start_label.setText(f'Start: {round(self.lyapunov_start_box.value()*self.dt, self.round_decimals)}')
         if time == 0:
             self.lyapunov = 0
             self.lyapunov_label.setText(f'Lyapunov Exponent: {self.lyapunov}')
             return
-        exponent = math.log(self.diff[time] / self.diff[0])
-        self.lyapunov = exponent / (time * self.dt)
+        exponent = math.log(self.diff[time] / self.diff[start])
+        self.lyapunov = exponent / ((time-start) * self.dt)
         self.lyapunov_label.setText(f'Lyapunov Exponent: {self.lyapunov}')
-            
+        self.sc.axes.cla()
+        self.sc.axes.plot(np.linspace(0, self.N * self.dt, self.N), self.diff)
+        self.sc.axes.plot(np.linspace(start * self.dt, time * self.dt, time-start), [np.exp(self.lyapunov*(i - start * self.dt))*self.diff[start] for i in np.linspace(start * self.dt, time * self.dt, time-start)])
+        self.sc.axes.set_yscale('log')
+        self.sc.axes.set_xlabel('Time')
+        self.sc.axes.set_ylabel('Separation')
+        self.sc.draw()
+
     def get_max_lyapunov(self):
         max_time = 0
         max_lyapunov = 0
-        for i in range(1, self.N):
-            current_lyapunov = math.log(self.diff[i] / self.diff[0]) / (i * self.dt)
-            if current_lyapunov > max_lyapunov:
+        start = self.lyapunov_start_box.value()
+        for i in range(start + int(1 / self.dt), self.N):
+            current_lyapunov = math.log(self.diff[i] / self.diff[start]) / ((i-start) * self.dt)
+            if current_lyapunov > max_lyapunov and i - start > 10/self.dt:
                 max_time = i
                 max_lyapunov = current_lyapunov
-        self.time_label.setText(f'Time: {round(max_time * self.dt, self.round_decimals)}')
+        #self.time_label.setText(f'Time: {round(max_time * self.dt, self.round_decimals)}')
         self.lyapunov = max_lyapunov
         self.lyapunov_label.setText(f'Lyapunov Exponent: {self.lyapunov}')
         self.lyapunov_box.setValue(max_time)
-        
+
+    def make_table(self):
+        self.children.append(TableWindow(self))
+        self.children[-1].show()
+
+class TableWindow(QMainWindow):
+    def __init__(self, parent):
+        super().__init__()
+        self.N = parent.N
+        self.parent = parent
+        self.table = QTableWidget()
+        self.table.setRowCount(parent.N + 1)
+        self.table.setColumnCount(4)
+        self.table.setItem(0, 0, QTableWidgetItem('Time'))
+        self.table.setItem(0, 1, QTableWidgetItem('x'))
+        self.table.setItem(0, 2, QTableWidgetItem('y'))
+        self.table.setItem(0, 3, QTableWidgetItem('z'))
+        self.setGeometry(0, 0, 600, 1000)
+        for i in range(self.parent.N):
+            self.table.setItem(i+1, 0, QTableWidgetItem(str(round(self.parent.dt * i, 11))))
+            self.table.setItem(i+1, 1, QTableWidgetItem(str(round(self.parent.graph[0][i], 11))))
+            self.table.setItem(i+1, 2, QTableWidgetItem(str(round(self.parent.graph[1][i], 11))))
+            self.table.setItem(i+1, 3, QTableWidgetItem(str(round(self.parent.graph[2][i], 11))))
+        self.table.resizeColumnsToContents()
+        self.table.resizeColumnToContents(0)
+        self.layout = QVBoxLayout()
+        self.layout.addWidget(self.table)
+        self.setLayout(self.layout)
+        self.setCentralWidget(self.table)
+    def slider_changed(self):
+        def slider_changed_nest():
+            return
+        return slider_changed_nest
 
 
 app = QApplication(sys.argv)
