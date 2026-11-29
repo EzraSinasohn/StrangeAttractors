@@ -10,6 +10,7 @@ from matplotlib.figure import Figure
 import scipy
 from scipy import *
 import math
+import constants
 
 class MplCanvas(FigureCanvasQTAgg): # initializes graph on GUI
 
@@ -38,13 +39,13 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         
         self.graph = []
         
-        self.x0 = 0.1 # from this line onward is initializing all the default values and gui elements
-        self.y0 = 0
-        self.z0 = 0
-        self.N = 100000
-        self.dt = 0.001
+        self.x0 = constants.x0 # from this line onward is initializing all the default values and gui elements
+        self.y0 = constants.y0
+        self.z0 = constants.z0
+        self.N = constants.N
+        self.dt = constants.dt
         
-        self.defaults = [10, 28, 8/3, 0.195, 0.95, 0.7, 0.6, 3.5, 0.25, 0.1, 0.2, 0.2, 5.7]
+        self.defaults = constants.defaults
         
         self.setWindowTitle('Strange Attractors')
         self.graph_shown = [[], [], []]
@@ -77,22 +78,22 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         self.sc.setFixedHeight(800)
         self.sc.axes.plot(self.graph_shown[0], self.graph_shown[1], self.graph_shown[2])
         
-        self.prandtl = self.defaults[0]
-        self.rayleigh = self.defaults[1]
-        self.geo = self.defaults[2]
+        self.prandtl = constants.prandtl
+        self.rayleigh = constants.rayleigh
+        self.geo = constants.geo
         
-        self.tb = self.defaults[3]
+        self.tb = constants.tb
         
-        self.la = self.defaults[4]
-        self.lb = self.defaults[5]
-        self.lc = self.defaults[6]
-        self.ld = self.defaults[7]
-        self.le = self.defaults[8]
-        self.lf = self.defaults[9]
+        self.la = constants.la
+        self.lb = constants.lb
+        self.lc = constants.lc
+        self.ld = constants.ld
+        self.le = constants.le
+        self.lf = constants.lf
         
-        self.ra = self.defaults[10]
-        self.rb = self.defaults[11]
-        self.rc = self.defaults[12]
+        self.ra = constants.ra
+        self.rb = constants.rb
+        self.rc = constants.rc
 
         self.x0_label = QLabel('x0')
         self.x0_box = QDoubleSpinBox()
@@ -115,7 +116,7 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         if self.main_window:
             self.N_label = QLabel('N')
             self.N_box = QSpinBox()
-            self.N_box.setRange(0, 1000000)
+            self.N_box.setRange(0, constants.N)
             self.N_box.setValue(self.N)
             
             self.dt_label = QLabel('dt')
@@ -168,39 +169,39 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         self.rc_label = QLabel('c: ' + str(self.rc))
         
         
-        self.prandtl_box.setRange(0, 30000000)
-        self.rayleigh_box.setRange(0, 50000000)
-        self.geo_box.setRange(0, 5000000)
+        self.prandtl_box.setRange(*constants.prandtl_box_range)
+        self.rayleigh_box.setRange(*constants.rayleigh_box_range)
+        self.geo_box.setRange(*constants.geo_box_range)
         
-        self.tb_box.setRange(0, 1000000)
+        self.tb_box.setRange(*constants.tb_box_range)
         
-        self.la_box.setRange(0, 2000000)
-        self.lb_box.setRange(0, 1000000)
-        self.lc_box.setRange(0, 1000000)
-        self.ld_box.setRange(0, 5000000)
-        self.le_box.setRange(0, 1000000)
-        self.lf_box.setRange(0, 1000000)
+        self.la_box.setRange(*constants.la_box_range)
+        self.lb_box.setRange(*constants.lb_box_range)
+        self.lc_box.setRange(*constants.lc_box_range)
+        self.ld_box.setRange(*constants.ld_box_range)
+        self.le_box.setRange(*constants.le_box_range)
+        self.lf_box.setRange(*constants.lf_box_range)
         
-        self.ra_box.setRange(0, 1000000)
-        self.rb_box.setRange(0, 1000000)
-        self.rc_box.setRange(0, 10000000)
+        self.ra_box.setRange(*constants.ra_box_range)
+        self.rb_box.setRange(*constants.rb_box_range)
+        self.rc_box.setRange(*constants.rc_box_range)
         
-        self.prandtl_box.setValue(int(1000000*self.defaults[0]))
-        self.rayleigh_box.setValue(int(1000000*self.defaults[1]))
-        self.geo_box.setValue(int(1000000*self.defaults[2]))
+        self.prandtl_box.setValue(int(constants.scale*self.prandtl))
+        self.rayleigh_box.setValue(int(constants.scale*self.rayleigh))
+        self.geo_box.setValue(int(constants.scale*self.geo))
         
-        self.tb_box.setValue(int(1000000*self.defaults[3]))
+        self.tb_box.setValue(int(constants.scale*self.tb))
         
-        self.la_box.setValue(int(1000000*self.defaults[4]))
-        self.lb_box.setValue(int(1000000*self.defaults[5]))
-        self.lc_box.setValue(int(1000000*self.defaults[6]))
-        self.ld_box.setValue(int(1000000*self.defaults[7]))
-        self.le_box.setValue(int(1000000*self.defaults[8]))
-        self.lf_box.setValue(int(1000000*self.defaults[9]))
+        self.la_box.setValue(int(constants.scale*self.la))
+        self.lb_box.setValue(int(constants.scale*self.lb))
+        self.lc_box.setValue(int(constants.scale*self.lc))
+        self.ld_box.setValue(int(constants.scale*self.ld))
+        self.le_box.setValue(int(constants.scale*self.le))
+        self.lf_box.setValue(int(constants.scale*self.lf))
         
-        self.ra_box.setValue(int(1000000*self.defaults[10]))
-        self.rb_box.setValue(int(1000000*self.defaults[11]))
-        self.rc_box.setValue(int(1000000*self.defaults[12]))
+        self.ra_box.setValue(int(constants.scale*self.ra))
+        self.rb_box.setValue(int(constants.scale*self.rb))
+        self.rc_box.setValue(int(constants.scale*self.rc))
         
         self.prandtl_box.setOrientation(Qt.Horizontal)
         self.rayleigh_box.setOrientation(Qt.Horizontal)
@@ -466,10 +467,10 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         def slider_changed_nest(check = 0):
             if self.main_window:
                 if not box in (self.x0_box, self.y0_box, self.z0_box, self.N_box, self.dt_box):
-                    check /= 1000000
+                    check /= constants.scale
             else:
                 if not box in (self.x0_box, self.y0_box, self.z0_box):
-                    check /= 1000000
+                    check /= constants.scale
             if box is self.x0_box:
                 self.x0 = check
             elif box is self.y0_box:
@@ -683,7 +684,7 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
             dy = x*(rayleigh-z)-y
             dz = (x*y)-(geo*z)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (prandtl, rayleigh, geo), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (prandtl, rayleigh, geo), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def thomas(self, b, x, y, z, dt, N):
@@ -693,7 +694,7 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
             dy = np.sin(z) - (b * y)
             dz = np.sin(x) - (b * z)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(thomas_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (b,), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(thomas_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (b,), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def langford(self, a, b, c, d, e, f, x, y, z, dt, N):
@@ -703,7 +704,7 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
             dy = d * x + (z - b) * y
             dz = c + a * z - ((z ** 3) / 3) - ((x ** 2) + (y ** 2)) * (1 + e * z) + f * z * (x ** 3)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(langford_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (a, b, c, d, e, f), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(langford_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (a, b, c, d, e, f), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def rossler(self, a, b, c, x, y, z, dt, N):
@@ -713,34 +714,34 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
             dy = x + a * y
             dz = b + z * (x - c)
             return [dx, dy, dz]
-        final = scipy.integrate.solve_ivp(rossler_func, (0, N * dt), (x, y, z), method = 'DOP853', t_eval = np.linspace(0, N * dt, N), args = (a, b, c), rtol = 1e-6, atol = 1e-9)
+        final = scipy.integrate.solve_ivp(rossler_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (a, b, c), rtol = constants.rtol, atol = constants.atol)
         return final.y
     
     def reset(self):
-        self.x0_box.setValue(0.1)
-        self.y0_box.setValue(0)
-        self.z0_box.setValue(0)
+        self.x0_box.setValue(constants.x0)
+        self.y0_box.setValue(constants.y0)
+        self.z0_box.setValue(constants.z0)
         
         if self.main_window:
-            self.N_box.setValue(100000)
-            self.dt_box.setValue(0.001)
+            self.N_box.setValue(constants.N)
+            self.dt_box.setValue(constants.dt)
         
-        self.prandtl_box.setValue(int(1000000*self.defaults[0]))
-        self.rayleigh_box.setValue(int(1000000*self.defaults[1]))
-        self.geo_box.setValue(int(1000000*self.defaults[2]))
+        self.prandtl_box.setValue(int(constants.scale*constants.prandtl))
+        self.rayleigh_box.setValue(int(constants.scale*constants.rayleigh))
+        self.geo_box.setValue(int(constants.scale*constants.geo))
         
-        self.tb_box.setValue(int(1000000*self.defaults[3]))
+        self.tb_box.setValue(int(constants.scale*constants.tb))
         
-        self.la_box.setValue(int(1000000*self.defaults[4]))
-        self.lb_box.setValue(int(1000000*self.defaults[5]))
-        self.lc_box.setValue(int(1000000*self.defaults[6]))
-        self.ld_box.setValue(int(1000000*self.defaults[7]))
-        self.le_box.setValue(int(1000000*self.defaults[8]))
-        self.lf_box.setValue(int(1000000*self.defaults[9]))
+        self.la_box.setValue(int(constants.scale*constants.la))
+        self.lb_box.setValue(int(constants.scale*constants.lb))
+        self.lc_box.setValue(int(constants.scale*constants.lc))
+        self.ld_box.setValue(int(constants.scale*constants.ld))
+        self.le_box.setValue(int(constants.scale*constants.le))
+        self.lf_box.setValue(int(constants.scale*constants.lf))
         
-        self.ra_box.setValue(int(1000000*self.defaults[10]))
-        self.rb_box.setValue(int(1000000*self.defaults[11]))
-        self.rc_box.setValue(int(1000000*self.defaults[12]))
+        self.ra_box.setValue(int(constants.scale*constants.ra))
+        self.rb_box.setValue(int(constants.scale*constants.rb))
+        self.rc_box.setValue(int(constants.scale*constants.rc))
 
         self.sc.axes.view_init(azim = -60, elev = 30, roll = 0)
         self.sc.draw()
