@@ -14,7 +14,7 @@ Such that self.x0 = constants.x0
 x0 = 0.1
 y0 = 0
 z0 = 0
-N = 1000000
+N = 100000
 dt = 0.001
 
 # Attractor parameters
