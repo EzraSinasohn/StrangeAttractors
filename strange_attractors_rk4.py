@@ -116,7 +116,7 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         if self.main_window:
             self.N_label = QLabel('N')
             self.N_box = QSpinBox()
-            self.N_box.setRange(0, constants.N)
+            self.N_box.setRange(0, 1000000)
             self.N_box.setValue(self.N)
             
             self.dt_label = QLabel('dt')
