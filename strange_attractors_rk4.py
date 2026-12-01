@@ -11,6 +11,10 @@ import scipy
 from scipy import *
 import math
 import constants
+from attractors.langford import langford_func
+from attractors.lorenz import lorenz_func
+from attractors.rossler import rossler_func
+from attractors.thomas import thomas_func
 
 class MplCanvas(FigureCanvasQTAgg): # initializes graph on GUI
 
@@ -678,42 +682,18 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         self.children[-1].show()
         
     def lorenz(self, prandtl, rayleigh, geo, x, y, z, dt, N):
-        def lorenz_func(t, v, prandtl, rayleigh, geo):
-            x, y, z = v
-            dx = prandtl*(y-x)
-            dy = x*(rayleigh-z)-y
-            dz = (x*y)-(geo*z)
-            return [dx, dy, dz]
         final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (prandtl, rayleigh, geo), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def thomas(self, b, x, y, z, dt, N):
-        def thomas_func(t, v, b):
-            x, y, z = v
-            dx = np.sin(y) - (b * x)
-            dy = np.sin(z) - (b * y)
-            dz = np.sin(x) - (b * z)
-            return [dx, dy, dz]
         final = scipy.integrate.solve_ivp(thomas_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (b,), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def langford(self, a, b, c, d, e, f, x, y, z, dt, N):
-        def langford_func(t, v, a, b, c, d, e, f):
-            x, y, z = v
-            dx = (z - b) * x - d * y
-            dy = d * x + (z - b) * y
-            dz = c + a * z - ((z ** 3) / 3) - ((x ** 2) + (y ** 2)) * (1 + e * z) + f * z * (x ** 3)
-            return [dx, dy, dz]
         final = scipy.integrate.solve_ivp(langford_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (a, b, c, d, e, f), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def rossler(self, a, b, c, x, y, z, dt, N):
-        def rossler_func(t, v, a, b, c):
-            x, y, z = v
-            dx = -y - z
-            dy = x + a * y
-            dz = b + z * (x - c)
-            return [dx, dy, dz]
         final = scipy.integrate.solve_ivp(rossler_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (a, b, c), rtol = constants.rtol, atol = constants.atol)
         return final.y
     
