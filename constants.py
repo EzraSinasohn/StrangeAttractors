@@ -64,5 +64,5 @@ rc_box_range = (0, 10000000)
 
 # Solver parameters (used in scipy.integrate.solve_ivp)
 method = 'DOP853'
-rtol = 1e-6
-atol = 1e-9
+rtol = 1e-9
+atol = 1e-12
