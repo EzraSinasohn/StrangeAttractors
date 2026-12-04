@@ -21,10 +21,10 @@ ln(d(t)) vs t plot, compared to the standard method (Benettin method)
 published_lorenz_lyapunov = 0.9056
 d0 = 1e-8 # separation distance between two trajectories
 tau = 1 # time between resets
-burn_in = 200
+transient_time = 50
 
-tight_rtol = 1e-9
-tight_atol = 1e-12
+tight_rtol = 1e-10
+tight_atol = 1e-13
 
 lorenz_args = (constants.prandtl, constants.rayleigh, constants.geo)
 thomas_args = (constants.tb,)
@@ -40,7 +40,7 @@ def run(func, args, start, time):
 # periodically shrink the perturbation back to d0
 
 def benettin(func, args, start, n_steps):
-    a = run(func, args, start, burn_in)
+    a = run(func, args, start, transient_time)
 
     b = a + d0 * np.array([1, 1, 1]) / np.sqrt(3) # random perturbation
 
@@ -56,3 +56,61 @@ def benettin(func, args, start, n_steps):
         b = a + d0 * (b - a) / d
 
     return total / (n_steps * tau) # largest lyapunov exponent value
+
+def euler_lorenz(x0, y0, z0, dt, N):
+    prandtl = constants.prandtl
+    rayleigh = constants.rayleigh
+    geo = constants.geo
+
+    x = x0
+    y = y0
+    z = z0
+    x_list = [x0]
+    y_list = [y0]
+    z_list = [z0]
+    for i in range(N):
+        dx = prandtl*(y-x)
+        dy = x*(rayleigh-z)-y
+        dz = (x*y)-(geo*z)
+        x += dx * dt
+        y += dy * dt
+        z += dz * dt
+        x_list.append(x)
+        y_list.append(y)
+        z_list.append(z)
+    return [x_list, y_list, z_list]
+
+def lorenz(x, y, z, method, dt, N):
+    final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = method, t_eval = np.linspace(0, N * dt, N), args = lorenz_args, rtol = constants.rtol, atol = constants.atol)
+    return final.y
+
+def slopes_for_one_start(point, method, dt, rtol, atol):
+    N = int(constants.N * constants.dt / dt)
+    if method == 'Euler':
+        a = euler_lorenz(point[0], point[1], point[2], dt, N)
+        b = euler_lorenz(point[0] + d0, point[1], point[2], dt, N)
+    else:
+        a = lorenz(point[0], point[1], point[2], method, dt, N, rtol, atol)
+        b = lorenz(point[0] + d0, point[1], point[2], method, dt, N, rtol, atol)
+    distance = np.sqrt((b[0] - a[0])**2 + (b[1] - a[1])**2 + (b[2] - a[2])**2)
+
+    slopes = []
+    for _ in range(200): # how many lines drawn to estimate the slope of the linear region
+        t1 = np.random.uniform(1, 4) # range of values where the linear region would start (eyeballed using ln(d(t)) vs t plot but subtracting the transient)
+        t2 = np.random.uniform(13, 17) # line ends here (also eyeballed)
+        ln_d1 = np.log(distance[int(t1 / dt)])
+        ln_d2 = np.log(distance[int(t2 / dt)])
+        slopes.append((ln_d2 - ln_d1) / (t2 - t1))
+    return slopes
+
+
+
+transient = scipy.integrate.solve_ivp(lorenz_func, (0, transient_time), (constants.x0, constants.y0, constants.z0), method=constants.method, args=lorenz_args, rtol=constants.rtol, atol=constants.atol)
+settled = transient.y[:, -1] # final position after settling
+
+# 10 different points on the attractor
+times = [0, 50, 100, 150, 200, 250, 300, 350, 400, 450]
+trajectory = scipy.integrate.solve_ivp(lorenz_func, (0, 450), settled, method=constants.method, t_eval=times, args=lorenz_args, rtol=constants.rtol, atol=constants.atol)
+starting_points = []
+for a in range(len(times)):
+    starting_points.append(trajectory.y[:, a])
