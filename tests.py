@@ -136,10 +136,10 @@ for plot_column, method, dt, rtol, atol, color, label in runs:
     print(f'{method} dt={dt} rtol={rtol} atol={atol}   mean = {mean}   std = {std}')
     plt.errorbar(plot_column, mean, yerr=std, fmt='o', capsize=8, color=color, alpha=0.7, label=label)
 
-plt.axhline(published_lorenz_lyapunov, linestyle=':', color='red', label=f'published value ({published_lorenz_lyapunov})')
+plt.axhline(published_lorenz_lyapunov, linestyle=':', color='red', label=f'Published value ({published_lorenz_lyapunov})')
 plt.xticks([0, 1, 2], ['Euler', 'RK45', 'DOP853'])
-plt.ylabel('largest Lyapunov exponent $\\lambda_1$')
-plt.title('Lorenz, slope method (mean ± std)')
+plt.ylabel('Largest Lyapunov exponent $\\lambda_1$')
+plt.title('Largest Lyapunov exponent for the Lorenz attractor across methods & tolerances')
 plt.ylim(0.5, 1.3)
 plt.legend(loc='upper right')
 plt.tight_layout()
