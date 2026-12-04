@@ -1,11 +1,12 @@
-from strange_attractors_rk4 import *
 import numpy as np
-from scipy.integrate import solve_ivp
+import scipy
+from scipy import *
 from attractors.langford import langford_func
 from attractors.lorenz import lorenz_func
 from attractors.rossler import rossler_func
 from attractors.thomas import thomas_func
 import constants
+import matplotlib.pyplot as plt
 
 """
 tests.py
@@ -78,10 +79,10 @@ def euler_lorenz(x0, y0, z0, dt, N):
         x_list.append(x)
         y_list.append(y)
         z_list.append(z)
-    return [x_list, y_list, z_list]
+    return np.array([x_list, y_list, z_list])
 
-def lorenz(x, y, z, method, dt, N):
-    final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = method, t_eval = np.linspace(0, N * dt, N), args = lorenz_args, rtol = constants.rtol, atol = constants.atol)
+def lorenz(x, y, z, method, dt, N, rtol, atol):
+    final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = method, t_eval = np.linspace(0, N * dt, N), args = lorenz_args, rtol = rtol, atol = atol)
     return final.y
 
 def slopes_for_one_start(point, method, dt, rtol, atol):
@@ -103,8 +104,6 @@ def slopes_for_one_start(point, method, dt, rtol, atol):
         slopes.append((ln_d2 - ln_d1) / (t2 - t1))
     return slopes
 
-
-
 transient = scipy.integrate.solve_ivp(lorenz_func, (0, transient_time), (constants.x0, constants.y0, constants.z0), method=constants.method, args=lorenz_args, rtol=constants.rtol, atol=constants.atol)
 settled = transient.y[:, -1] # final position after settling
 
@@ -114,3 +113,35 @@ trajectory = scipy.integrate.solve_ivp(lorenz_func, (0, 450), settled, method=co
 starting_points = []
 for a in range(len(times)):
     starting_points.append(trajectory.y[:, a])
+
+# I wasn't too sure on how to make the error bars overlap each other for the same method at different tolerances/dt, so I
+# asked Claude to make the plotting script (will put acknowledgemet)
+
+runs = [
+    (0, 'Euler', constants.dt, None, None, 'tab:blue', 'GUI settings (dt = 0.001, rtol = 1e-9, atol = 1e-12)'),
+    (0, 'Euler', constants.dt / 10, None, None, 'tab:orange', '10x tighter (dt / 10 & rtol, atol / 10)'),
+    (1, 'RK45', constants.dt, constants.rtol, constants.atol, 'tab:blue', None),
+    (1, 'RK45', constants.dt, constants.rtol / 10, constants.atol / 10, 'tab:orange', None),
+    (2, 'DOP853', constants.dt, constants.rtol, constants.atol, 'tab:blue', None),
+    (2, 'DOP853', constants.dt, constants.rtol / 10, constants.atol / 10, 'tab:orange', None),
+]
+
+plt.figure(figsize=(7, 5))
+for plot_column, method, dt, rtol, atol, color, label in runs:
+    slopes = []
+    for point in starting_points:
+        slopes += slopes_for_one_start(point, method, dt, rtol, atol)
+    mean = np.mean(slopes)
+    std = np.std(slopes)
+    print(f'{method} dt={dt} rtol={rtol} atol={atol}   mean = {mean}   std = {std}')
+    plt.errorbar(plot_column, mean, yerr=std, fmt='o', capsize=8, color=color, alpha=0.7, label=label)
+
+plt.axhline(published_lorenz_lyapunov, linestyle=':', color='red', label=f'published value ({published_lorenz_lyapunov})')
+plt.xticks([0, 1, 2], ['Euler', 'RK45', 'DOP853'])
+plt.ylabel('largest Lyapunov exponent $\\lambda_1$')
+plt.title('Lorenz, slope method (mean ± std)')
+plt.ylim(0.5, 1.3)
+plt.legend(loc='upper right')
+plt.tight_layout()
+plt.savefig('figure1_methods.png', dpi=150)
+plt.show()
