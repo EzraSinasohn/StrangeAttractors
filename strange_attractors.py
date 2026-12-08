@@ -679,7 +679,7 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
     def make_table(self):
         if not self.g_type == '':
             self.children.append(TableWindow(self))
-        self.children[-1].show()
+            self.children[-1].show()
 
     def transient_time(self, func, args, x, y, z):
         """
