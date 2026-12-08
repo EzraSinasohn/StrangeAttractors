@@ -680,20 +680,46 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         if not self.g_type == '':
             self.children.append(TableWindow(self))
         self.children[-1].show()
+
+    def transient_time(self, func, args, x, y, z):
+        """
+        This function runs the system for a transient time to allow the plot to start
+        on the attractor. The comparison window must perturb the initial
+        position of the main window after the burn in such that the
+        trajectories diverge while close together on the attractor
+        rather than the offset being applied while the points are still
+        converging on to the attractor.
+        """
+        
+        if constants.transient_time == 0:
+            return x, y, z
+        if self.main_window:
+            start = np.array([x, y, z])
+            perturbation = np.array([0, 0, 0])
+        else:
+            start = np.array([self.parent.x0, self.parent.y0, self.parent.z0])
+            perturbation = np.array([x, y, z]) - start
+        final = scipy.integrate.solve_ivp(func, (0, constants.transient_time), start, method = constants.method, args = args, rtol = constants.rtol, atol = constants.atol)
+        return final.y[0][-1] + perturbation[0], final.y[1][-1] + perturbation[1], final.y[2][-1] + perturbation[2]
+
         
     def lorenz(self, prandtl, rayleigh, geo, x, y, z, dt, N):
+        x, y, z = self.transient_time(lorenz_func, (prandtl, rayleigh, geo), x, y, z)
         final = scipy.integrate.solve_ivp(lorenz_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (prandtl, rayleigh, geo), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def thomas(self, b, x, y, z, dt, N):
+        x, y, z = self.transient_time(thomas_func, (b,), x, y, z)
         final = scipy.integrate.solve_ivp(thomas_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (b,), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def langford(self, a, b, c, d, e, f, x, y, z, dt, N):
+        x, y, z = self.transient_time(langford_func, (a, b, c, d, e, f), x, y, z)
         final = scipy.integrate.solve_ivp(langford_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (a, b, c, d, e, f), rtol = constants.rtol, atol = constants.atol)
         return final.y
 
     def rossler(self, a, b, c, x, y, z, dt, N):
+        x, y, z = self.transient_time(rossler_func, (a, b, c), x, y, z)
         final = scipy.integrate.solve_ivp(rossler_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (a, b, c), rtol = constants.rtol, atol = constants.atol)
         return final.y
     

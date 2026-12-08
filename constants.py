@@ -16,6 +16,7 @@ y0 = 0
 z0 = 0
 N = 100000
 dt = 0.001
+transient_time = 50
 
 # Attractor parameters
 # Order: prandtl, rayleigh, geo | tb | la, lb, lc, ld, le, lf | ra, rb, rc
