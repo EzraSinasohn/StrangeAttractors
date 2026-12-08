@@ -1,7 +1,7 @@
 from tests import *
 import matplotlib.pyplot as plt
 
-# same code as the original figure
+# Code adapted from slope_method_plot.py
 runs = [
     (0, 'Euler', constants.dt, None, None, 'tab:blue', 'GUI settings (dt = 0.001, rtol = 1e-9, atol = 1e-12)'),
     (0, 'Euler', constants.dt / 10, None, None, 'tab:orange', '10x tighter (dt / 10 & rtol, atol / 10)'),
@@ -37,5 +37,5 @@ plt.title('Slope method vs Benettin method for the Lorenz attractor')
 plt.ylim(0.5, 1.3)
 plt.legend(loc='upper right', fontsize=9)
 plt.tight_layout()
-plt.savefig('figure2_benettin.png', dpi=150)
+plt.savefig('tests/figures/figure2_benettin.png', dpi=150)
 plt.show()
