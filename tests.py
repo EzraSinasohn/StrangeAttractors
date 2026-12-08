@@ -1,6 +1,5 @@
 import numpy as np
-import scipy
-from scipy import *
+import scipy.integrate
 from attractors.langford import langford_func
 from attractors.lorenz import lorenz_func
 from attractors.rossler import rossler_func
@@ -22,7 +21,6 @@ ln(d(t)) vs t plot, compared to the standard method (Benettin method)
 published_lorenz_lyapunov = 0.9056
 d0 = 1e-8 # separation distance between two trajectories
 tau = 1 # time between resets
-transient_time = 50
 
 tight_rtol = 1e-10
 tight_atol = 1e-13
@@ -104,7 +102,7 @@ def slopes_for_one_start(point, method, dt, rtol, atol):
         slopes.append((ln_d2 - ln_d1) / (t2 - t1))
     return slopes
 
-transient = scipy.integrate.solve_ivp(lorenz_func, (0, transient_time), (constants.x0, constants.y0, constants.z0), method=constants.method, args=lorenz_args, rtol=constants.rtol, atol=constants.atol)
+transient = scipy.integrate.solve_ivp(lorenz_func, (0, constants.transient_time), (constants.x0, constants.y0, constants.z0), method=constants.method, args=lorenz_args, rtol=constants.rtol, atol=constants.atol)
 settled = transient.y[:, -1] # final position after settling
 
 # 10 different points on the attractor
