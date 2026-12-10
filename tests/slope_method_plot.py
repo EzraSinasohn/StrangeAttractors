@@ -26,7 +26,7 @@ for plot_column, method, dt, rtol, atol, color, label in runs:
 plt.axhline(published_lorenz_lyapunov, linestyle=':', color='red', label=f'Published value ({published_lorenz_lyapunov})')
 plt.xticks([0, 1, 2], ['Euler', 'RK45', 'DOP853'])
 plt.ylabel('Largest Lyapunov exponent $\\lambda_1$')
-plt.title('Largest Lyapunov exponent for the Lorenz attractor across methods & tolerances')
+plt.xlabel('Integration method')
 plt.ylim(0.5, 1.3)
 plt.legend(loc='upper right')
 plt.tight_layout()

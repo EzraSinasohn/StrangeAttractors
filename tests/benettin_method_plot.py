@@ -33,7 +33,7 @@ plt.errorbar(3, mean, yerr=std, fmt='s', capsize=8, color='black', label=f'Benet
 plt.axhline(published_lorenz_lyapunov, linestyle=':', color='red', label=f'published value ({published_lorenz_lyapunov})')
 plt.xticks([0, 1, 2, 3], ['Euler', 'RK45', 'DOP853', 'Benettin (DOP853)'])
 plt.ylabel('largest Lyapunov exponent $\\lambda_1$')
-plt.title('Slope method vs Benettin method for the Lorenz attractor')
+plt.xlabel('Integration method')
 plt.ylim(0.5, 1.3)
 plt.legend(loc='upper right', fontsize=9)
 plt.tight_layout()
