@@ -15,7 +15,14 @@ from attractors.lorenz import lorenz_func
 from attractors.rossler import rossler_func
 from attractors.thomas import thomas_func
 
+"""
+The base code for the simulation did not use any AI, however certain portions 
+(which are labelled) were taken from documentation on the PyQt5 website.
+"""
+
 class MplCanvas(FigureCanvasQTAgg): # initializes graph on GUI
+
+    """Initialization taken from online documentation"""
 
     def __init__(self, parent=None, width=10, height=5, dpi=4):
         fig = Figure(figsize=(width, height), dpi=dpi)
@@ -24,13 +31,24 @@ class MplCanvas(FigureCanvasQTAgg): # initializes graph on GUI
 
 class MplCanvas2d(FigureCanvasQTAgg): # same as above but for 2d graph instead of 3d
 
+    """Initialization taken from online documentation"""
+
     def __init__(self, parent=None, width=10, height=5, dpi=4):
         fig = Figure(figsize=(width, height), dpi=dpi)
         self.axes = fig.add_subplot(111)
         super().__init__(fig)
 
-class MainWindow(QMainWindow): # everything for the first window that pops up
-    main_window = True # this is the parent class for the subwindow class so main_window tells it which is which
+"""Class for the main window of the GUI"""
+
+class MainWindow(QMainWindow):
+
+    """
+    The main_window variable distinguishes between the main window 
+    and subwindows since the subwindow class inherits from this class
+    """
+
+    main_window = True
+
     def __init__(self):
         super().__init__()
         
@@ -41,8 +59,10 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         self.move(0, 0)
         
         self.graph = []
+
+        """Initializing all the default values and GUI elements"""
         
-        self.x0 = constants.x0 # from this line onward is initializing all the default values and gui elements
+        self.x0 = constants.x0
         self.y0 = constants.y0
         self.z0 = constants.z0
         self.N = constants.N
@@ -262,8 +282,12 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         self.ra_box.valueChanged.connect(self.slider_changed(self.ra_box))
         self.rb_box.valueChanged.connect(self.slider_changed(self.rb_box))
         self.rc_box.valueChanged.connect(self.slider_changed(self.rc_box))
+
+        """
+        Formatting the layout of the GUI, implementation taken from online documentation
+        """
         
-        if self.main_window: # don't touch anything for the next like 100 lines, I got this working somehow but still don't fully know how this works and if you touch anything it will break but this makes the layout for the GUI
+        if self.main_window:
             widgets = [
                 self.lorenz_button,
                 self.thomas_button,
@@ -466,7 +490,11 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
             self.le_label,
             self.lf_label,
         ]
+
     def slider_changed(self, box = 0): # this is the function that checks whenever any value is changed and updates everything
+        
+        """Is called whenever a slider/box value is changed, updates the label and graph accordingly"""
+
         def slider_changed_nest(check = 0):
             if self.main_window:
                 if not box in (self.x0_box, self.y0_box, self.z0_box, self.N_box, self.dt_box):
@@ -558,7 +586,9 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
                 self.sc.draw()
                 
         return slider_changed_nest
-        
+
+    """Functions that switch the graph when a button is pressed to select an attractor"""
+    
     def lorenz_selected(self): # makes initial lorenz graph when lorenz is selected
         self.g_type = 'lorenz'
         for i in self.not_lorenz:
@@ -672,15 +702,22 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         self.sc.draw()
     
     def new_window(self):
+
+        """Makes a new subwindow"""
+
         if not self.g_type == '':
             self.children.append(SubWindow(self.g_type, self))
             
     def make_table(self):
+
+        """Makes a table of time, x, y, and z."""
+
         if not self.g_type == '':
             self.children.append(TableWindow(self))
             self.children[-1].show()
 
     def transient_time(self, func, args, x, y, z):
+
         """
         This function runs the system for a transient time to allow the plot to start
         on the attractor. The comparison window must perturb the initial
@@ -721,8 +758,11 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         x, y, z = self.transient_time(rossler_func, (a, b, c), x, y, z)
         final = scipy.integrate.solve_ivp(rossler_func, (0, N * dt), (x, y, z), method = constants.method, t_eval = np.linspace(0, N * dt, N), args = (a, b, c), rtol = constants.rtol, atol = constants.atol)
         return final.y
-    
+
     def reset(self):
+
+        """Puts values back to default when the reset button is pressed."""
+
         self.x0_box.setValue(constants.x0)
         self.y0_box.setValue(constants.y0)
         self.z0_box.setValue(constants.z0)
@@ -752,6 +792,9 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         self.sc.draw()
     
     def closeEvent(self, event):
+
+        """Function to close all subwindows when the main window is closed"""
+
         if self.main_window:
             QApplication.closeAllWindows()
             event.accept()
@@ -760,6 +803,12 @@ class MainWindow(QMainWindow): # everything for the first window that pops up
         
         
 class SubWindow(MainWindow):
+
+    """
+    The Subwindow class inherits from the MainWindow class.
+    Handles the second attractor graph which will be compared to the main one.
+    """
+
     main_window = False
     def __init__(self, g_type, parent = None):
         self.g_type = g_type
@@ -781,6 +830,9 @@ class SubWindow(MainWindow):
         self.children[-1].show()
             
 class ComparisonWindow(QMainWindow):
+
+    """Creates a window that compares the separation of the graphs in the main window and subwindow."""
+
     def __init__(self, parent, parent_values, child_values, N, dt):
         super().__init__()
         self.setWindowTitle('Comparison')
@@ -826,9 +878,6 @@ class ComparisonWindow(QMainWindow):
         self.lyapunov_start_label = QLabel(f'Start: {round(self.lyapunov_start_box.value(), self.round_decimals)}')
         self.lyapunov_end_label = QLabel(f'End: {round(self.lyapunov_box.value(), self.round_decimals)}')
         
-        self.max_lyapunov_button = QPushButton('Max Lyapunov')
-        self.max_lyapunov_button.clicked.connect(self.get_max_lyapunov)
-        
         self.graph = [self.x_diff, self.y_diff, self.z_diff]
         
         self.table_button = QPushButton('Table')
@@ -842,16 +891,17 @@ class ComparisonWindow(QMainWindow):
         self.layout.addWidget(self.lyapunov_start_box)
         self.layout.addWidget(self.lyapunov_end_label)
         self.layout.addWidget(self.lyapunov_box)
-        self.layout.addWidget(self.max_lyapunov_button)
         self.setCentralWidget(widget)
         widget.setLayout(self.layout)
         
     def get_lyapunov(self, time):
+
+        """Gives a value for the Lyapunov exponent based on a manually selected start and end time."""
+
         start = self.lyapunov_start_box.value()
         time = self.lyapunov_box.value()
         self.lyapunov_start_label.setText(f'Start: {round(self.lyapunov_start_box.value()*self.dt, self.round_decimals)}')
         self.lyapunov_end_label.setText(f'End: {round(self.lyapunov_box.value()*self.dt, self.round_decimals)}')
-        #self.time_label.setText(f'Time: {round(time * self.dt, self.round_decimals)}')
         if start > time:
             self.lyapunov_start_box.setValue(time-1)
             start = self.lyapunov_start_box.value()
@@ -871,25 +921,17 @@ class ComparisonWindow(QMainWindow):
         self.sc.axes.set_ylabel('Separation')
         self.sc.draw()
 
-    def get_max_lyapunov(self):
-        max_time = 0
-        max_lyapunov = 0
-        start = self.lyapunov_start_box.value()
-        for i in range(start + int(1 / self.dt), self.N):
-            current_lyapunov = math.log(self.diff[i] / self.diff[start]) / ((i-start) * self.dt)
-            if current_lyapunov > max_lyapunov and i - start > 10/self.dt:
-                max_time = i
-                max_lyapunov = current_lyapunov
-        #self.time_label.setText(f'Time: {round(max_time * self.dt, self.round_decimals)}')
-        self.lyapunov = max_lyapunov
-        self.lyapunov_label.setText(f'Lyapunov Exponent: {self.lyapunov}')
-        self.lyapunov_box.setValue(max_time)
-
     def make_table(self):
+
+        """Makes a table of time, x, y, and z."""
+
         self.children.append(TableWindow(self))
         self.children[-1].show()
 
 class TableWindow(QMainWindow):
+
+    """A window containing a table of time, x, y, and z, values"""
+
     def __init__(self, parent):
         super().__init__()
         self.N = parent.N
