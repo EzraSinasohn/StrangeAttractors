@@ -17,12 +17,12 @@ from attractors.thomas import thomas_func
 
 """
 The base code for the simulation did not use any AI, however certain portions 
-(which are labelled) were taken from documentation on the PyQt5 website.
+(which are labelled) were taken from an online PyQt5 guide.
 """
 
 class MplCanvas(FigureCanvasQTAgg): # initializes graph on GUI
 
-    """Initialization taken from online documentation"""
+    """Initialization taken from online guide"""
 
     def __init__(self, parent=None, width=10, height=5, dpi=4):
         fig = Figure(figsize=(width, height), dpi=dpi)
@@ -31,7 +31,7 @@ class MplCanvas(FigureCanvasQTAgg): # initializes graph on GUI
 
 class MplCanvas2d(FigureCanvasQTAgg): # same as above but for 2d graph instead of 3d
 
-    """Initialization taken from online documentation"""
+    """Initialization taken from online guide"""
 
     def __init__(self, parent=None, width=10, height=5, dpi=4):
         fig = Figure(figsize=(width, height), dpi=dpi)
@@ -284,7 +284,7 @@ class MainWindow(QMainWindow):
         self.rc_box.valueChanged.connect(self.slider_changed(self.rc_box))
 
         """
-        Formatting the layout of the GUI, implementation taken from online documentation
+        Formatting the layout of the GUI, implementation taken from online guide
         """
         
         if self.main_window:
@@ -615,7 +615,6 @@ class MainWindow(QMainWindow):
         self.graph = self.lorenz(self.prandtl, self.rayleigh, self.geo, self.x0, self.y0, self.z0, self.dt, self.N)
         self.sc.axes.plot(self.graph[0], self.graph[1], self.graph[2], c = 'red', linewidth = 0.5)
         self.sc.draw()
-        
     
     def thomas_selected(self): # makes initial thomas graph when thomas is selected
         self.g_type = 'thomas'
